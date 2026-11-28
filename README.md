@@ -59,3 +59,22 @@ Small and medium-scale farmers across Pakistan face rising irrigation costs, unp
 cd backend
 pip install -r requirements.txt
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
+
+├── api/
+│   └── index.py               # Vercel serverless entrypoint
+├── backend/
+│   ├── main.py                # FastAPI app & CORS setup
+│   ├── requirements.txt       # Python dependencies
+│   ├── .env.example           # Sample environment variables
+│   ├── config/                # Crop & regional soil fallback JSONs
+│   ├── db/                    # In-memory / Supabase repository & schema
+│   ├── models/                # Pydantic request/response schemas
+│   ├── routes/                # /api/* FastAPI router
+│   └── services/              # Agronomic engine, Open-Meteo, SoilGrids, Gemini
+├── frontend/
+│   ├── index.html             # Main UI (Home, Dashboard, Weather Forecast)
+│   ├── style.css              # Custom truck-art & responsive styles
+│   ├── app.js                 # Map, GPS, region detection & API client
+│   └── assets/                # Hero banner images
+├── requirements.txt           # Root requirements for Vercel
+└── vercel.json                # Vercel routing configuration
