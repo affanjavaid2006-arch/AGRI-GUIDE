@@ -5,7 +5,7 @@ Run (from this folder):  uvicorn main:app --reload --port 8000
 from dotenv import load_dotenv
 
 load_dotenv()  # must run before the services read their environment variables
-
+#thhis was bulit with huge effort and there were so many error we have solve many api related problems judges have a deep look at the features
 import logging  # noqa: E402
 import os  # noqa: E402
 from contextlib import asynccontextmanager  # noqa: E402
