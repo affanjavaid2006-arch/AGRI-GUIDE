@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F2A1D" />
+  <title>زرعی رہنما — AGRI-GUIDE</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2A1D'/%3E%3Cpath d='M32 50V18M32 18c-7 0-12 5-12 12 7 0 12-5 12-12zm0 8c7 0 12 5 12 12-7 0-12-5-12-12z' stroke='%23E9B44C' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="antialiased selection:bg-[#E9B44C] selection:text-[#0F2A1D]">
+
+  <div id="app-frame">
+
+    <!-- ===== Header: Balanced 3-part baseline (Brand | Nav Pill | Status & Language) ===== -->
+    <header id="app-header">
+      <button id="brand-home-btn" type="button" class="flex items-center gap-2 text-start cursor-pointer min-w-0 flex-1 md:flex-initial overflow-hidden h-9" aria-label="Agri-Guide home">
+        <span class="w-8 h-8 rounded-lg bg-[#E9B44C]/15 border border-[#E9B44C]/50 flex items-center justify-center text-base leading-none shrink-0" aria-hidden="true">🌾</span>
+        <span class="flex items-center gap-1.5 min-w-0">
+          <span class="font-urdu header-urdu-brand text-base min-[380px]:text-lg font-bold text-[#F5F1E6] truncate">زرعی رہنما</span>
+          <span class="max-[419px]:hidden text-[#2D5A43] font-bold shrink-0">|</span>
+          <span class="max-[419px]:hidden text-[11px] font-extrabold tracking-wider text-[#E9B44C] uppercase shrink-0 leading-none">AGRI-GUIDE</span>
+        </span>
+      </button>
+
+      <!-- Desktop / Laptop navigation (centered, single baseline) -->
+      <nav class="hidden md:flex items-center gap-1 bg-[#163828] p-1 rounded-full border border-[#2D5A43]" aria-label="Primary">
+        <button type="button" data-page-tab="home" id="desktop-nav-home" class="nav-tab desktop-nav-tab is-active cursor-pointer">
+          <span aria-hidden="true">🏡</span><span class="nav-txt">Home</span>
+        </button>
+        <button type="button" data-page-tab="dashboard" id="desktop-nav-dashboard" class="nav-tab desktop-nav-tab cursor-pointer">
+          <span aria-hidden="true">🌱</span><span class="nav-txt">Dashboard</span>
+        </button>
+        <button type="button" data-page-tab="weather" id="desktop-nav-weather" class="nav-tab desktop-nav-tab cursor-pointer">
+          <span aria-hidden="true">🌦️</span><span class="nav-txt">Weather Forecast</span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-1.5 min-[380px]:gap-2 shrink-0 h-9">
+        <span id="api-status-badge" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 h-7 rounded-full bg-amber-950/70 text-[#E9B44C] border border-[#E9B44C]/40 whitespace-nowrap shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-current shrink-0"></span>
+          <span id="api-status-text">…</span>
+        </span>
+
+        <button
+          id="lang-toggle"
+          type="button"
+          dir="ltr"
+          class="flex items-center gap-1 text-[11px] min-[380px]:text-xs font-bold whitespace-nowrap shrink-0 text-[#F5F1E6] bg-[#163828] hover:bg-[#1E4A35] px-2.5 min-[380px]:px-3 h-8 rounded-full border border-[#2D5A43] transition cursor-pointer"
+          aria-label="Switch language / زبان تبدیل کریں"
+        >
+          <svg class="w-3.5 h-3.5 text-[#E9B44C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+          <span id="lang-label">EN / اردو</span>
+        </button>
+      </div>
+    </header>
+    <div class="pak-truck-trim shrink-0" aria-hidden="true"></div>
+
+    <!-- Offline / error banner -->
+    <div id="offline-banner" class="hidden bg-[#3B1814] border-b border-[#A64422] text-[#F5F1E6] px-3 min-[380px]:px-4 py-2 text-[11px] flex items-start justify-between gap-2">
+      <div class="flex items-start gap-2 min-w-0 flex-1">
+        <span class="font-bold text-[#E9B44C] shrink-0" aria-hidden="true">⚠</span>
+        <span id="offline-banner-text" class="break-words min-w-0" dir="auto">Unable to reach FastAPI backend at http://127.0.0.1:8000. Ensure the server is running.</span>
+      </div>
+      <button id="retry-connection-btn" type="button" class="shrink-0 bg-[#E9B44C] hover:bg-[#f2c464] text-[#0F2A1D] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer whitespace-nowrap">
+        Retry
+      </button>
+    </div>
+
+    <!-- ===== Scrollable page area (3 views: Home, Dashboard, Weather Forecast) ===== -->
+    <main id="app-scroll">
+
+      <!-- ==================== VIEW 1: HOME (DEFAULT LANDING) ==================== -->
+      <section id="page-home" class="app-page space-y-5 lg:space-y-6">
+
+        <!-- Hero Poster + Provincial Ornamental Showcase -->
+        <div class="rounded-2xl overflow-hidden shadow-xl border border-[#2D5A43] bg-[#0F2A1D]">
+          <div class="relative min-h-[260px] sm:min-h-[300px] lg:min-h-[340px] flex items-center">
+            <picture class="absolute inset-0 w-full h-full">
+              <source media="(min-width: 640px)" srcset="assets/hero-truckart-wide.jpg" />
+              <img
+                src="assets/hero-truckart-mobile.jpg"
+                alt="Pakistani agricultural fields"
+                onerror="this.style.display='none'"
+                class="w-full h-full object-cover"
+              />
+            </picture>
+            <div class="hero-scrim absolute inset-0"></div>
+
+            <div class="relative z-10 p-5 min-[380px]:p-6 lg:p-10 space-y-3 max-w-2xl">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#163828]/95 border border-[#E9B44C]/60 text-[11px] font-bold text-[#E9B44C]">
+                <span aria-hidden="true">🌾</span>
+                <span id="home-hero-badge">Free Irrigation Guidance · Pakistan</span>
+              </div>
+
+              <h1 id="home-hero-title" class="text-xl min-[380px]:text-2xl lg:text-4xl font-extrabold leading-tight text-[#F5F1E6]">
+                Smarter Watering Decisions Without Field Sensors
+              </h1>
+
+              <p class="font-urdu text-base min-[380px]:text-lg lg:text-2xl font-bold text-[#E9B44C] leading-relaxed" dir="rtl">
+                آپ کی زمین، ہماری رہنمائی
+              </p>
+
+              <p id="home-hero-sub" class="text-xs min-[380px]:text-sm text-[#C9D6CE] leading-snug">
+                Check root-zone moisture, 7-day rain outlook, and watering depth right from your phone.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-2.5 pt-1.5">
+                <button
+                  id="home-get-started-btn"
+                  type="button"
+                  class="bg-gradient-to-r from-[#E9B44C] to-[#d99b26] hover:from-[#f3c462] hover:to-[#E9B44C] text-[#0F2A1D] font-extrabold text-xs min-[380px]:text-sm px-5 py-2.5 rounded-xl shadow-md border border-[#F5F1E6]/30 transition cursor-pointer active:scale-95 flex items-center gap-2"
+                >
+                  <span id="home-get-started-text">Get Started</span>
+                  <span aria-hidden="true">→</span>
+                  <span class="font-urdu text-sm leading-none" dir="rtl">شروع کریں</span>
+                </button>
+                <button
+                  id="home-weather-btn"
+                  type="button"
+                  class="bg-[#163828]/90 hover:bg-[#1E4A35] text-[#F5F1E6] border border-[#2D5A43] font-semibold text-xs min-[380px]:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer"
+                >
+                  <span id="home-weather-btn-text">Weather Forecast</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Truck-Art Ornamental Divider -->
+          <div class="pak-truck-trim" aria-hidden="true"></div>
+
+          <!-- Seven Static Non-Interactive Provincial & Regional Ornamental Badges -->
+          <div class="bg-gradient-to-b from-[#0F2A1D] via-[#163828] to-[#5E2414] p-4 lg:p-5">
+            <div class="text-center mb-3">
+              <span id="home-provinces-heading" class="inline-block text-[10px] min-[380px]:text-[11px] font-bold uppercase tracking-widest text-[#E9B44C]">
+                PAKISTAN AGRICULTURAL ZONES · پاکستان کے زرعی خطے
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5" aria-label="Pakistani Provinces and Regions">
+              <div class="prov-ornament prov-ornament-punjab">
+                <div class="prov-ornament-inner">
+                  <span class="prov-ornament-icon" aria-hidden="true">🌾</span>
+                  <span class="text-xs font-extrabold tracking-wide">Punjab</span>
+                  <span class="font-urdu text-sm font-bold leading-relaxed" dir="rtl">پنجاب</span>
+                </div>
+              </div>
+
+              <div class="prov-ornament prov-ornament-sindh">
+                <div class="prov-ornament-inner">
+                  <span class="prov-ornament-icon" aria-hidden="true">🏺</span>
+                  <span class="text-xs font-extrabold tracking-wide">Sindh</span>
+                  <span class="font-urdu text-sm font-bold leading-relaxed" dir="rtl">سندھ</span>
+                </div>
+              </div>
+
+              <div class="prov-ornament prov-ornament-kpk">
+                <div class="prov-ornament-inner">
+                  <span class="prov-ornament-icon" aria-hidden="true">⛰️</span>
+                  <span class="text-xs font-extrabold tracking-wide">KPK</span>
+                  <span class="font-urdu text-sm font-bold leading-relaxed" dir="rtl">خیبر پختونخوا</span>
+                </div>
+              </div>
+
+              <div class="prov-ornament prov-ornament-balochistan">
+                <div class="prov-ornament-inner">
+                  <span class="prov-ornament-icon" aria-hidden="true">🌴</span>
+                  <span class="text-xs font-extrabold tracking-wide">Balochistan</span>
+                  <span class="font-urdu text-sm font-bold leading-relaxed" dir="rtl">بلوچستان</span>
+                </div>
+              </div>
+
+              <div class="prov-ornament prov-ornament-gb">
+                <div class="prov-ornament-inner">
+                  <span class="prov-ornament-icon" aria-hidden="true">🏔️</span>
+                  <span class="text-xs font-extrabold tracking-wide">Gilgit-Baltistan</span>
+                  <span class="font-urdu text-sm font-bold leading-relaxed" dir="rtl">گلگت بلتستان</span>
+                </div>
+              </div>
+
+              <div class="prov-ornament prov-ornament-islamabad">
+                <div class="prov-ornament-inner">
+                  <span class="prov-ornament-icon" aria-hidden="true">🏛️</span>
+                  <span class="text-xs font-extrabold tracking-wide">Islamabad</span>
+                  <span class="font-urdu text-sm font-bold leading-relaxed" dir="rtl">اسلام آباد</span>
+                </div>
+              </div>
+
+              <div class="prov-ornament prov-ornament-kashmir col-span-2 sm:col-span-1">
+                <div class="prov-ornament-inner">
+                  <span class="prov-ornament-icon" aria-hidden="true">🌲</span>
+                  <span class="text-xs font-extrabold tracking-wide">Kashmir</span>
+                  <span class="font-urdu text-sm font-bold leading-relaxed" dir="rtl">کشمیر</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- How Agri-Guide Helps Farmers -->
+        <div class="rounded-2xl bg-[#0F2A1D] border border-[#2D5A43] shadow-lg p-4 min-[380px]:p-5 lg:p-6 space-y-4">
+          <div class="text-center max-w-xl mx-auto space-y-1">
+            <h2 id="home-how-title" class="text-lg lg:text-xl font-extrabold text-[#F5F1E6]">
+              How Agri-Guide Helps Farmers
+            </h2>
+            <p id="home-how-sub" class="text-xs lg:text-sm text-[#C9D6CE]">
+              Tap your field on the map to get clear watering advice in seconds.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="ajrak-card">
+              <div class="ajrak-card-body space-y-2">
+                <div class="w-9 h-9 rounded-xl bg-[#0F2A1D] border border-[#E9B44C]/40 flex items-center justify-center text-lg mx-auto" aria-hidden="true">🌤️</div>
+                <h3 id="home-step1-title" class="text-xs lg:text-sm font-extrabold text-[#F5F1E6] text-center">Check Root-Zone Moisture</h3>
+                <p id="home-step1-desc" class="text-[11px] lg:text-xs text-[#C9D6CE] leading-relaxed text-center">
+                  See live soil moisture and drying rates for your exact field.
+                </p>
+              </div>
+            </div>
+
+            <div class="ajrak-card">
+              <div class="ajrak-card-body space-y-2">
+                <div class="w-9 h-9 rounded-xl bg-[#0F2A1D] border border-[#E9B44C]/40 flex items-center justify-center text-lg mx-auto" aria-hidden="true">🪨</div>
+                <h3 id="home-step2-title" class="text-xs lg:text-sm font-extrabold text-[#F5F1E6] text-center">Local Soil &amp; 7-Day Outlook</h3>
+                <p id="home-step2-desc" class="text-[11px] lg:text-xs text-[#C9D6CE] leading-relaxed text-center">
+                  Combines soil type with upcoming rain and temperature forecasts.
+                </p>
+              </div>
+            </div>
+
+            <div class="ajrak-card">
+              <div class="ajrak-card-body space-y-2">
+                <div class="w-9 h-9 rounded-xl bg-[#0F2A1D] border border-[#E9B44C]/40 flex items-center justify-center text-lg mx-auto" aria-hidden="true">💧</div>
+                <h3 id="home-step3-title" class="text-xs lg:text-sm font-extrabold text-[#F5F1E6] text-center">Clear Watering Depth</h3>
+                <p id="home-step3-desc" class="text-[11px] lg:text-xs text-[#C9D6CE] leading-relaxed text-center">
+                  Actionable Hold, Light, Standard, or Deep guidance — no sensors needed.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Built for Pakistani Fields -->
+        <div class="rounded-2xl bg-[#0F2A1D] border border-[#2D5A43] shadow-lg p-4 min-[380px]:p-5 lg:p-6 space-y-4">
+          <div class="text-center max-w-xl mx-auto space-y-1">
+            <h2 id="home-context-title" class="text-lg lg:text-xl font-extrabold text-[#F5F1E6]">
+              Built for Pakistani Fields
+            </h2>
+            <p id="home-context-sub" class="text-xs lg:text-sm text-[#C9D6CE]">
+              Tailored to local seasons, water turns, and everyday languages.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="context-tile">
+              <div class="context-tile-edge" aria-hidden="true"></div>
+              <div class="p-3.5 min-w-0 flex-1 space-y-1">
+                <h3 id="home-ctx1-title" class="text-xs lg:text-sm font-extrabold text-[#E9B44C]">🌾 Rabi &amp; Kharif Crops</h3>
+                <p id="home-ctx1-desc" class="text-[11px] lg:text-xs text-[#C9D6CE] leading-snug">
+                  Wheat, Rice, Cotton, Sugarcane, Maize, Vegetables &amp; Citrus.
+                </p>
+              </div>
+            </div>
+
+            <div class="context-tile">
+              <div class="context-tile-edge" aria-hidden="true"></div>
+              <div class="p-3.5 min-w-0 flex-1 space-y-1">
+                <h3 id="home-ctx2-title" class="text-xs lg:text-sm font-extrabold text-[#E9B44C]">🗺️ Every Farming Zone</h3>
+                <p id="home-ctx2-desc" class="text-[11px] lg:text-xs text-[#C9D6CE] leading-snug">
+                  From Punjab plains and Sindh delta to KPK, Balochistan, GB, Islamabad &amp; Kashmir.
+                </p>
+              </div>
+            </div>
+
+            <div class="context-tile">
+              <div class="context-tile-edge" aria-hidden="true"></div>
+              <div class="p-3.5 min-w-0 flex-1 space-y-1">
+                <h3 id="home-ctx3-title" class="text-xs lg:text-sm font-extrabold text-[#E9B44C]">⏱️ Warabandi &amp; Tubewells</h3>
+                <p id="home-ctx3-desc" class="text-[11px] lg:text-xs text-[#C9D6CE] leading-snug">
+                  Helps align watering depth with canal turns and tubewell hours.
+                </p>
+              </div>
+            </div>
+
+            <div class="context-tile">
+              <div class="context-tile-edge" aria-hidden="true"></div>
+              <div class="p-3.5 min-w-0 flex-1 space-y-1">
+                <h3 id="home-ctx4-title" class="text-xs lg:text-sm font-extrabold text-[#E9B44C]">🗣️ English &amp; اردو (RTL)</h3>
+                <p id="home-ctx4-desc" class="text-[11px] lg:text-xs text-[#C9D6CE] leading-snug">
+                  Switch effortlessly between English and clear Urdu Nastaliq.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Future Vision (Prototype Roadmap) -->
+        <div class="rounded-2xl bg-[#0F2A1D] border border-[#2D5A43] shadow-lg p-4 min-[380px]:p-5 lg:p-6 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="home-roadmap-title" class="text-base lg:text-lg font-extrabold text-[#F5F1E6]">
+              Future Vision
+            </h2>
+            <span id="home-roadmap-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#163828] text-[#E9B44C] border border-[#E9B44C]/40">
+              Roadmap · Coming Next
+            </span>
+          </div>
+          <p id="home-roadmap-sub" class="text-xs lg:text-sm text-[#C9D6CE]">
+            Ideas we aim to build next alongside Pakistani farming communities:
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-[#163828] text-[#F5F1E6] p-3.5 border border-[#2D5A43] shadow-sm space-y-1">
+              <h3 id="home-road1-title" class="text-xs lg:text-sm font-bold text-[#E9B44C]">🌱 Growth-Stage Advice</h3>
+              <p id="home-road1-desc" class="text-[11px] text-[#C9D6CE] leading-snug">Tailoring watering guidance from sowing through grain filling.</p>
+            </div>
+            <div class="rounded-xl bg-[#163828] text-[#F5F1E6] p-3.5 border border-[#2D5A43] shadow-sm space-y-1">
+              <h3 id="home-road2-title" class="text-xs lg:text-sm font-bold text-[#E9B44C]">📲 Voice &amp; SMS Alerts</h3>
+              <p id="home-road2-desc" class="text-[11px] text-[#C9D6CE] leading-snug">Simple Urdu and regional voice or SMS updates for low-signal areas.</p>
+            </div>
+            <div class="rounded-xl bg-[#163828] text-[#F5F1E6] p-3.5 border border-[#2D5A43] shadow-sm space-y-1">
+              <h3 id="home-road3-title" class="text-xs lg:text-sm font-bold text-[#E9B44C]">🤝 Local Field Feedback</h3>
+              <p id="home-road3-desc" class="text-[11px] text-[#C9D6CE] leading-snug">Refining guidance together with farmers and agri-extension teams.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== VIEW 2: DASHBOARD (CROP ANALYSIS) ==================== -->
+      <section id="page-dashboard" class="app-page hidden space-y-4 lg:space-y-5">
+
+        <!-- Main Heading + Static Non-Clickable Province Pill -->
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <div class="min-w-0 flex-1">
+            <h1 id="crop-analysis-heading" class="text-lg min-[380px]:text-xl lg:text-2xl font-extrabold text-[#F5F1E6] leading-tight truncate">
+              Crop Analysis
+            </h1>
+            <p id="crop-analysis-sub" class="text-[11px] lg:text-xs text-[#C9D6CE] truncate mt-0.5">
+              Live irrigation &amp; soil guidance for your field
+            </p>
+          </div>
+          <span
+            id="province-static-pill"
+            class="prov-static-pill province-transition shrink-0"
+            style="background-color: var(--province-accent);"
+          >
+            Punjab
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-5 items-start">
+          <!-- Left Column on Laptop: Crop Selection + Field Location & Map -->
+          <div class="lg:col-span-7 space-y-3.5 lg:space-y-5 min-w-0">
+
+            <!-- Crop Selection -->
+            <div id="crop-selection" class="bg-[#163828] rounded-2xl p-3.5 min-[380px]:p-4 lg:p-5 border border-[#2D5A43] shadow-lg">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="min-w-0 flex-1">
+                  <h2 id="crop-selection-title" class="text-sm lg:text-base font-bold text-[#F5F1E6] truncate">Select Your Crop</h2>
+                  <p id="crop-selection-sub" class="text-[11px] text-[#C9D6CE] truncate">Tap any crop to update watering likelihood</p>
+                </div>
+                <span id="analysis-active-crop-pill" class="shrink-0 text-[10px] font-bold bg-[#0F2A1D] text-[#E9B44C] border border-[#2D5A43] px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                  🌱 Wheat
+                </span>
+              </div>
+              <div id="crop-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 gap-2 lg:gap-2.5"></div>
+            </div>
+
+            <!-- Farm Location, GPS & Interactive Map -->
+            <div id="farm-location" class="bg-[#163828] rounded-2xl p-3.5 min-[380px]:p-4 lg:p-5 border border-[#2D5A43] shadow-lg flex flex-col">
+              <div class="flex items-start justify-between gap-2 mb-2.5">
+                <div class="min-w-0 flex-1">
+                  <h2 id="farm-location-title" class="text-sm lg:text-base font-bold text-[#F5F1E6] truncate">Field Location</h2>
+                  <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
+                    <span class="text-xs shrink-0" aria-hidden="true">📍</span>
+                    <span id="location-area-name" class="text-xs lg:text-sm font-bold text-[#E9B44C] truncate">Lahore, Punjab</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap" dir="ltr">
+                    <span class="text-[11px] font-mono text-[#C9D6CE]">
+                      Lat <strong id="display-lat" class="text-[#F5F1E6]">31.5204</strong> · Lon <strong id="display-lon" class="text-[#F5F1E6]">74.3587</strong>
+                    </span>
+                    <span id="gps-accuracy-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#0F2A1D] text-[#E9B44C] border border-[#E9B44C]/40 whitespace-nowrap">GPS</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    id="gps-btn"
+                    type="button"
+                    class="bg-[#E9B44C] hover:bg-[#f2c464] disabled:opacity-60 text-[#0F2A1D] text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 whitespace-nowrap shadow-xs"
+                  >
+                    <svg class="w-3.5 h-3.5 text-[#0F2A1D] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span id="gps-btn-text">Use GPS</span>
+                  </button>
+                  <button
+                    id="toggle-coord-edit"
+                    type="button"
+                    class="text-[11px] font-semibold bg-[#0F2A1D] hover:bg-[#1E4A35] text-[#F5F1E6] border border-[#2D5A43] px-2 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap"
+                  >
+                    Lat/Lon
+                  </button>
+                </div>
+              </div>
+
+              <!-- Manual coordinate editor (collapsible) -->
+              <form id="manual-coord-form" dir="ltr" class="hidden mb-2.5 flex flex-wrap items-center gap-2 text-xs">
+                <label class="flex items-center gap-1 text-[#C9D6CE]">
+                  Lat:
+                  <input id="input-lat" type="number" step="0.0001" min="-90" max="90" class="w-[88px] bg-[#0F2A1D] border border-[#2D5A43] rounded-lg px-2 py-1 text-[#F5F1E6]" />
+                </label>
+                <label class="flex items-center gap-1 text-[#C9D6CE]">
+                  Lon:
+                  <input id="input-lon" type="number" step="0.0001" min="-180" max="180" class="w-[88px] bg-[#0F2A1D] border border-[#2D5A43] rounded-lg px-2 py-1 text-[#F5F1E6]" />
+                </label>
+                <button id="apply-coord-btn" type="submit" class="bg-[#E9B44C] hover:bg-[#f2c464] text-[#0F2A1D] font-bold px-3 py-1 rounded-lg transition cursor-pointer">
+                  Apply
+                </button>
+              </form>
+
+              <!-- Interactive satellite map (Leaflet + Esri World Imagery) -->
+              <div id="satellite-map" dir="ltr" class="relative h-[260px] min-[380px]:h-[300px] lg:h-[360px] rounded-xl overflow-hidden bg-[#0F2A1D] border border-[#2D5A43]">
+                <div id="leaflet-map"></div>
+
+                <!-- Non-overlapping top overlay row -->
+                <div class="absolute top-2 inset-x-2 z-[400] flex items-start justify-between gap-2 pointer-events-none">
+                  <div id="map-coord-badge" class="min-w-0 max-w-[62%] bg-[#0B2117]/90 backdrop-blur-md text-[#F5F1E6] px-2.5 py-1.5 rounded-lg border border-[#E9B44C]/40 text-[10px] leading-tight shadow-sm">
+                    <div id="field-loc-label" class="font-semibold text-[#F5F1E6] truncate">Lahore, Punjab</div>
+                    <div class="flex items-center gap-1.5 text-[#C9D6CE] font-mono mt-0.5 whitespace-nowrap">
+                      <span class="text-[#E9B44C]">●</span>
+                      <span><strong id="map-badge-lat">31.5204</strong>, <strong id="map-badge-lon">74.3587</strong></span>
+                    </div>
+                  </div>
+
+                  <button
+                    id="map-layer-toggle"
+                    type="button"
+                    class="pointer-events-auto shrink-0 bg-[#0B2117]/90 hover:bg-[#163828] text-[#F5F1E6] border border-[#2D5A43] text-[10px] min-[380px]:text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-md transition cursor-pointer whitespace-nowrap"
+                  >
+                    Street Map
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-2.5 flex items-center justify-between gap-2">
+                <span id="map-hint" class="text-[11px] text-[#C9D6CE] min-w-0 truncate">Tap map or drag pin to update field</span>
+                <button
+                  id="analyze-btn"
+                  type="button"
+                  class="shrink-0 bg-[#E9B44C] hover:bg-[#f2c464] disabled:opacity-70 disabled:cursor-wait text-[#0F2A1D] text-xs font-extrabold px-3 py-1.5 rounded-lg shadow-xs transition cursor-pointer active:scale-95 flex items-center gap-1.5"
+                >
+                  <span id="analyze-spinner" class="spinner hidden shrink-0"></span>
+                  <span id="analyze-btn-text">Refresh</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column on Laptop: Irrigation Recommendation + Soil Information + Recent Checks -->
+          <div class="lg:col-span-5 space-y-3.5 lg:space-y-5 min-w-0">
+
+            <!-- Irrigation Recommendation -->
+            <div id="irrigation-card" class="bg-[#163828] rounded-2xl p-3.5 min-[380px]:p-4 lg:p-5 border border-[#2D5A43] shadow-lg">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="min-w-0 flex-1">
+                  <h2 id="irrigation-title" class="text-sm lg:text-base font-bold text-[#F5F1E6] truncate">Irrigation Recommendation</h2>
+                  <p id="recommendation-context" class="text-[11px] text-[#C9D6CE] truncate mt-0.5">Wheat · Lahore, Punjab</p>
+                </div>
+                <span id="analysis-updating-badge" class="hidden shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold text-[#E9B44C] bg-[#0F2A1D] border border-[#2D5A43] px-2 py-0.5 rounded-full whitespace-nowrap">
+                  <span class="spinner !w-2.5 !h-2.5"></span>
+                  <span id="analysis-updating-text">Updating</span>
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3.5 min-[360px]:gap-5">
+                <!-- SVG radial gauge -->
+                <div class="relative w-20 h-20 min-[360px]:w-24 min-[360px]:h-24 flex-shrink-0 flex items-center justify-center" dir="ltr">
+                  <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="40" stroke="#0F2A1D" stroke-width="10" fill="none" />
+                    <circle
+                      id="gauge-arc"
+                      cx="50" cy="50" r="40"
+                      stroke="#E9B44C"
+                      stroke-width="10"
+                      stroke-linecap="round"
+                      stroke-dasharray="251.2"
+                      stroke-dashoffset="251.2"
+                      fill="none"
+                    />
+                  </svg>
+                  <span id="likelihood-pct" class="absolute text-lg min-[360px]:text-xl font-extrabold text-[#F5F1E6]">--%</span>
+                </div>
+
+                <div class="space-y-2 text-xs min-w-0 flex-1">
+                  <div>
+                    <div id="likelihood-label" class="text-[#C9D6CE] font-medium leading-snug">Watering Need Likelihood:</div>
+                    <div id="likelihood-text" class="font-extrabold text-[#F5F1E6] text-sm">--%</div>
+                  </div>
+                  <div>
+                    <div id="hint-label" class="text-[#C9D6CE] font-medium leading-snug">Recommended watering:</div>
+                    <div id="hint-level" class="font-extrabold text-[#E9B44C] text-sm">--</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3.5 bg-[#0F2A1D] border border-[#2D5A43] rounded-xl p-3 flex items-start gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-[#163828] border border-[#2D5A43] text-[#E9B44C] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                </div>
+                <p id="guidance-summary" class="text-xs text-[#F5F1E6] leading-relaxed font-medium min-w-0 break-words">
+                  Waiting for farm analysis...
+                </p>
+              </div>
+            </div>
+
+            <!-- Soil Information -->
+            <div class="bg-[#163828] rounded-2xl p-3.5 min-[380px]:p-4 lg:p-5 border border-[#2D5A43] shadow-lg">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 id="soil-info-title" class="text-sm lg:text-base font-bold text-[#F5F1E6] truncate">Soil Information</h2>
+                <span id="soil-source" class="text-[10px] min-[380px]:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0F2A1D] text-[#E9B44C] border border-[#2D5A43] whitespace-nowrap shrink-0">--</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 min-[380px]:gap-3">
+                <div class="soil-tile soil-tile-moisture min-h-[96px] rounded-xl text-white p-3 flex flex-col justify-between min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span id="soil-moisture-label" class="text-xs font-semibold leading-tight truncate">Soil Moisture</span>
+                    <span class="text-sm opacity-90 shrink-0" aria-hidden="true">💧</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div id="soil-moisture" class="text-xl min-[380px]:text-2xl font-bold" dir="ltr">--%</div>
+                    <div id="soil-status" class="text-xs text-[#E9B44C] font-semibold truncate">--</div>
+                  </div>
+                </div>
+
+                <div class="soil-tile soil-tile-temp min-h-[96px] rounded-xl text-white p-3 flex flex-col justify-between min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span id="soil-temp-label" class="text-xs font-semibold leading-tight truncate">Soil Temp</span>
+                    <span class="text-sm opacity-90 shrink-0" aria-hidden="true">🌡️</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div id="soil-temp" class="text-xl min-[380px]:text-2xl font-bold" dir="ltr">--°C</div>
+                    <div id="soil-temp-sub" class="text-[11px] text-white/85 truncate">Root zone</div>
+                  </div>
+                </div>
+
+                <div class="soil-tile soil-tile-type min-h-[96px] rounded-xl text-white p-3 flex flex-col justify-between min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span id="soil-type-label" class="text-xs font-semibold leading-tight truncate">Soil Type</span>
+                    <span class="text-sm opacity-90 shrink-0" aria-hidden="true">🪨</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div id="soil-texture" class="text-sm min-[380px]:text-base font-bold leading-tight break-words">--</div>
+                    <div id="soil-type-sub" class="text-[11px] text-white/85 truncate">Texture</div>
+                  </div>
+                </div>
+
+                <div class="soil-tile soil-tile-ph min-h-[96px] rounded-xl text-white p-3 flex flex-col justify-between min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span id="soil-ph-label" class="text-xs font-semibold leading-tight truncate">Soil pH</span>
+                    <span class="text-sm opacity-90 shrink-0" aria-hidden="true">🧪</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div id="soil-ph" class="text-xl min-[380px]:text-2xl font-bold" dir="ltr">--</div>
+                    <div id="soil-ph-sub" class="text-[11px] text-white/85 truncate">--</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent checks -->
+            <div id="recent-checks-card" class="bg-[#163828] rounded-2xl p-3.5 min-[380px]:p-4 lg:p-5 border border-[#2D5A43] shadow-lg">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h2 id="recent-checks-title" class="text-sm lg:text-base font-bold text-[#F5F1E6] truncate">Recent Checks</h2>
+                <span id="recent-checks-count" dir="ltr" class="text-[10px] font-mono text-[#E9B44C] bg-[#0F2A1D] border border-[#2D5A43] px-2 py-0.5 rounded shrink-0">0/5</span>
+              </div>
+              <p id="recent-checks-sub" class="text-[11px] text-[#C9D6CE] mb-3">Quick history of your latest field checks.</p>
+              <ul id="recent-checks-list" class="space-y-2"></ul>
+              <p id="recent-checks-empty" class="text-xs text-[#C9D6CE] py-3 text-center">No checks yet.</p>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== VIEW 3: WEATHER FORECAST ==================== -->
+      <section id="page-weather" class="app-page hidden space-y-3.5">
+        <div id="weather-section" class="bg-[#163828] rounded-2xl p-3.5 min-[380px]:p-4 lg:p-6 border border-[#2D5A43] shadow-lg">
+          <div class="flex items-start justify-between mb-4 gap-2 flex-wrap">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 id="weather-title" class="text-base lg:text-xl font-extrabold text-[#F5F1E6]">Weather Forecast</h1>
+                <span id="weather-updating-badge" class="hidden inline-flex items-center gap-1 text-[10px] font-semibold text-[#E9B44C] bg-[#0F2A1D] border border-[#2D5A43] px-2 py-0.5 rounded-full whitespace-nowrap">
+                  <span class="spinner !w-2.5 !h-2.5"></span>
+                  <span id="weather-updating-text">Updating</span>
+                </span>
+              </div>
+              <p id="weather-location-label" class="text-xs lg:text-sm text-[#E9B44C] font-bold truncate mt-0.5">Lahore, Punjab</p>
+              <p id="weather-updated-at" class="text-[10.5px] text-[#9DB5A8] font-mono mt-0.5 truncate" dir="ltr">--</p>
+            </div>
+            <span id="weather-sub" class="text-[11px] lg:text-xs text-[#C9D6CE] shrink-0">7-Day Temp, Rain &amp; ET₀</span>
+          </div>
+
+          <div id="forecast-strip" class="grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2 lg:gap-3 text-center"></div>
+
+          <div class="pt-5" dir="ltr">
+            <div class="flex items-center justify-between text-[10px] lg:text-xs text-[#C9D6CE] mb-2">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-[#E9B44C] inline-block"></span> Max Temp (°C)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-[#7DD3FC] inline-block"></span> ET₀ (mm/day)</span>
+            </div>
+            <svg id="forecast-trend-svg" class="w-full h-32 lg:h-40 overflow-visible" viewBox="0 0 280 50"></svg>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ===== Bottom tab bar (Mobile < 768px; desktop uses top header nav) ===== -->
+    <nav id="app-tabbar" class="md:hidden" aria-label="Main">
+      <button type="button" data-page-tab="home" id="nav-home" class="nav-tab is-active cursor-pointer">
+        <span class="nav-ico" aria-hidden="true">🏡</span><span class="nav-txt">Home</span>
+      </button>
+      <button type="button" data-page-tab="dashboard" id="nav-dashboard" class="nav-tab cursor-pointer">
+        <span class="nav-ico" aria-hidden="true">🌱</span><span class="nav-txt">Dashboard</span>
+      </button>
+      <button type="button" data-page-tab="weather" id="nav-weather" class="nav-tab cursor-pointer">
+        <span class="nav-ico" aria-hidden="true">🌦️</span><span class="nav-txt">Weather Forecast</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+{
+  "_meta": {
+    "note": "FAO-56-inspired volumetric soil water thresholds (m3/m3) tuned for the modelled soil moisture Open-Meteo returns. They are agronomic approximations, not lab-measured values: calibrate against field observations before relying on them.",
+    "units": "m3/m3 (volumetric water content)"
+  },
+  "crops": [
+    {
+      "id": "wheat",
+      "name_en": "Wheat",
+      "name_ur": "گندم",
+      "root_layer": "soil_moisture_9_to_27cm",
+      "optimal_min": 0.22,
+      "optimal_max": 0.34,
+      "wilting_point": 0.12,
+      "water_sensitivity": "medium"
+    },
+    {
+      "id": "rice",
+      "name_en": "Rice",
+      "name_ur": "چاول",
+      "root_layer": "soil_moisture_9_to_27cm",
+      "optimal_min": 0.35,
+      "optimal_max": 0.45,
+      "wilting_point": 0.22,
+      "water_sensitivity": "high"
+    },
+    {
+      "id": "cotton",
+      "name_en": "Cotton",
+      "name_ur": "کپاس",
+      "root_layer": "soil_moisture_9_to_27cm",
+      "optimal_min": 0.20,
+      "optimal_max": 0.32,
+      "wilting_point": 0.12,
+      "water_sensitivity": "medium"
+    },
+    {
+      "id": "sugarcane",
+      "name_en": "Sugarcane",
+      "name_ur": "گنا",
+      "root_layer": "soil_moisture_9_to_27cm",
+      "optimal_min": 0.24,
+      "optimal_max": 0.36,
+      "wilting_point": 0.14,
+      "water_sensitivity": "high"
+    },
+    {
+      "id": "maize",
+      "name_en": "Maize",
+      "name_ur": "مکئی",
+      "root_layer": "soil_moisture_9_to_27cm",
+      "optimal_min": 0.22,
+      "optimal_max": 0.34,
+      "wilting_point": 0.12,
+      "water_sensitivity": "high"
+    },
+    {
+      "id": "potato",
+      "name_en": "Potato",
+      "name_ur": "آلو",
+      "root_layer": "soil_moisture_3_to_9cm",
+      "optimal_min": 0.26,
+      "optimal_max": 0.36,
+      "wilting_point": 0.15,
+      "water_sensitivity": "high"
+    },
+    {
+      "id": "tomato",
+      "name_en": "Tomato",
+      "name_ur": "ٹماٹر",
+      "root_layer": "soil_moisture_3_to_9cm",
+      "optimal_min": 0.25,
+      "optimal_max": 0.35,
+      "wilting_point": 0.14,
+      "water_sensitivity": "high"
+    },
+    {
+      "id": "onion",
+      "name_en": "Onion",
+      "name_ur": "پیاز",
+      "root_layer": "soil_moisture_3_to_9cm",
+      "optimal_min": 0.25,
+      "optimal_max": 0.34,
+      "wilting_point": 0.14,
+      "water_sensitivity": "high"
+    },
+    {
+      "id": "chilli",
+      "name_en": "Chilli",
+      "name_ur": "مرچ",
+      "root_layer": "soil_moisture_3_to_9cm",
+      "optimal_min": 0.22,
+      "optimal_max": 0.32,
+      "wilting_point": 0.13,
+      "water_sensitivity": "medium"
+    },
+    {
+      "id": "citrus",
+      "name_en": "Citrus",
+      "name_ur": "کھٹے پھل (کینو)",
+      "root_layer": "soil_moisture_9_to_27cm",
+      "optimal_min": 0.20,
+      "optimal_max": 0.32,
+      "wilting_point": 0.12,
+      "water_sensitivity": "medium"
+    }
+  ]
+}

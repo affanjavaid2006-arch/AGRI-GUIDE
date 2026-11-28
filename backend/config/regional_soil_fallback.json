@@ -1,0 +1,73 @@
+{
+  "_meta": {
+    "note": "Coarse regional soil estimates used ONLY when ISRIC SoilGrids is unreachable or times out. Each coordinate is assigned to the zone whose nearest anchor city is closest. Values are rounded approximations of typical topsoil for the zone, not measurements."
+  },
+  "zones": [
+    {
+      "id": "pothohar",
+      "name_en": "Pothohar Plateau",
+      "name_ur": "پوٹھوہار",
+      "anchors": [
+        { "name": "Rawalpindi/Islamabad", "lat": 33.65, "lon": 73.05 },
+        { "name": "Jhelum", "lat": 32.93, "lon": 73.73 },
+        { "name": "Chakwal", "lat": 32.93, "lon": 72.85 },
+        { "name": "Attock", "lat": 33.77, "lon": 72.36 }
+      ],
+      "soil": { "clay_pct": 18, "sand_pct": 30, "silt_pct": 52, "ph": 7.8, "soil_class": "Silt Loam" }
+    },
+    {
+      "id": "central_punjab",
+      "name_en": "Central Punjab",
+      "name_ur": "وسطی پنجاب",
+      "anchors": [
+        { "name": "Lahore", "lat": 31.55, "lon": 74.35 },
+        { "name": "Faisalabad", "lat": 31.42, "lon": 73.08 },
+        { "name": "Gujranwala", "lat": 32.16, "lon": 74.19 },
+        { "name": "Sargodha", "lat": 32.08, "lon": 72.67 },
+        { "name": "Sahiwal", "lat": 30.66, "lon": 73.10 }
+      ],
+      "soil": { "clay_pct": 20, "sand_pct": 42, "silt_pct": 38, "ph": 8.0, "soil_class": "Loam" }
+    },
+    {
+      "id": "south_punjab",
+      "name_en": "South Punjab",
+      "name_ur": "جنوبی پنجاب",
+      "anchors": [
+        { "name": "Multan", "lat": 30.20, "lon": 71.47 },
+        { "name": "Bahawalpur", "lat": 29.40, "lon": 71.68 },
+        { "name": "Dera Ghazi Khan", "lat": 30.05, "lon": 70.64 },
+        { "name": "Rahim Yar Khan", "lat": 28.42, "lon": 70.30 },
+        { "name": "Muzaffargarh", "lat": 30.07, "lon": 71.19 }
+      ],
+      "soil": { "clay_pct": 16, "sand_pct": 54, "silt_pct": 30, "ph": 8.2, "soil_class": "Sandy Loam" }
+    },
+    {
+      "id": "sindh",
+      "name_en": "Sindh",
+      "name_ur": "سندھ",
+      "anchors": [
+        { "name": "Karachi", "lat": 24.86, "lon": 67.00 },
+        { "name": "Hyderabad", "lat": 25.40, "lon": 68.37 },
+        { "name": "Sukkur", "lat": 27.70, "lon": 68.86 },
+        { "name": "Larkana", "lat": 27.56, "lon": 68.21 },
+        { "name": "Nawabshah", "lat": 26.25, "lon": 68.40 },
+        { "name": "Mirpurkhas", "lat": 25.53, "lon": 69.01 }
+      ],
+      "soil": { "clay_pct": 34, "sand_pct": 24, "silt_pct": 42, "ph": 8.2, "soil_class": "Clay Loam" }
+    },
+    {
+      "id": "kpk",
+      "name_en": "Khyber Pakhtunkhwa",
+      "name_ur": "خیبر پختونخوا",
+      "anchors": [
+        { "name": "Peshawar", "lat": 34.01, "lon": 71.58 },
+        { "name": "Mardan", "lat": 34.20, "lon": 72.04 },
+        { "name": "Kohat", "lat": 33.58, "lon": 71.44 },
+        { "name": "Dera Ismail Khan", "lat": 31.83, "lon": 70.90 },
+        { "name": "Abbottabad", "lat": 34.15, "lon": 73.21 },
+        { "name": "Mingora (Swat)", "lat": 34.78, "lon": 72.36 }
+      ],
+      "soil": { "clay_pct": 22, "sand_pct": 36, "silt_pct": 42, "ph": 7.5, "soil_class": "Loam" }
+    }
+  ]
+}
