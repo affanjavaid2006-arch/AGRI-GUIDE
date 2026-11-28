@@ -27,7 +27,7 @@ async def lifespan(_: FastAPI):
     logger.info("Loaded %d crops, %d soil zones", len(load_crops()), len(load_regions()))
     logger.info("Storage backend: %s", get_repository().backend)
     yield
-
+###i am currently olving the gemini cahtbot problem it had changed a huge improvement
 
 app = FastAPI(
     title="Agri-Guide API",
