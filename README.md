@@ -11,6 +11,8 @@ Small and medium-scale farmers across Pakistan face rising irrigation costs, unp
 **Agri-Guide (زرعی رہنما)** bridges this gap by combining open satellite/weather telemetry, regional soil estimates, and crop-specific agronomic thresholds into a fast, accessible interface. A farmer can drop a pin, use device GPS, or pick a location across Pakistan, choose a crop, and immediately get a clear watering need likelihood (`0–100%`), practical watering depth guidance (`Hold`, `Light`, `Standard`, or `Deep`), root-zone soil insights, and a 7-day weather & evapotranspiration (`ET₀`) outlook—without creating an account or buying field hardware.
 
 ---
+## Deployment Link
+agri-guide-hszb.vercel.app
 
 ## Team Members & Contributions
 
